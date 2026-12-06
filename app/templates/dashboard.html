@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import post, pill with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Dashboard</h1><p>Where the library stands today, {{ today.strftime('%d %B %Y') }}.</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('loan_new') }}">Lend a book</a><a class="btn ghost" href="{{ url_for('book_new') }}">Add a book</a></div></div>
+<div class="stats">
+  <div class="stat"><b>{{ stats.titles }}</b><span>Titles in the catalogue</span></div>
+  <div class="stat"><b>{{ stats.available }} / {{ stats.copies }}</b><span>Copies on the shelf</span></div>
+  <div class="stat"><b>{{ stats.open_loans }}</b><span>Open loans</span></div>
+  <div class="stat {{ 'alert' if stats.overdue else 'good' }}"><b>{{ stats.overdue }}</b><span>Overdue loans</span></div>
+  <div class="stat"><b>{{ stats.students }}</b><span>Registered students</span></div>
+  <div class="stat"><b>{{ stats.reservations }}</b><span>Active reservations</span></div>
+  <div class="stat"><b>{{ stats.categories }}</b><span>Categories</span></div>
+  <div class="stat {{ 'alert' if stats.unpaid else 'good' }}"><b>{{ '%.2f'|format(stats.unpaid) }}</b><span>Unpaid fines (SAR)</span></div>
+</div>
+<div class="cols">
+  <section class="card"><h2>Overdue now</h2>
+    {% if overdue %}<div class="table-wrap"><table><tr><th>Student</th><th>Title</th><th class="num">Days late</th><th></th></tr>
+      {% for r in overdue %}<tr><td class="nw">{{ r.StudentName }}</td><td>{{ r.Title }}</td><td class="num">{{ r.DaysOverdue }}</td>
+        <td>{{ post(url_for('loan_return', loan_id=r.LoanID), 'Return', 'btn small ghost') }}</td></tr>{% endfor %}</table></div>
+    {% else %}<div class="empty">Nothing is overdue.</div>{% endif %}</section>
+  <section class="card"><h2>Latest open loans</h2>
+    {% if recent %}<div class="table-wrap"><table><tr><th>Student</th><th>Title</th><th>Due</th></tr>
+      {% for r in recent %}<tr><td class="nw">{{ r.StudentName }}</td><td>{{ r.Title }}</td><td class="nw">{{ r.DueDate }}</td></tr>{% endfor %}</table></div>
+    {% else %}<div class="empty">No open loans.</div>{% endif %}</section>
+</div>
+{% endblock %}

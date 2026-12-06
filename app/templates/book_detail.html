@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import post, pill, avail with context %}
+{% block title %}{{ book.Title }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ book.Title }}</h1><p>{{ book.Author }} &middot; {{ book.Publisher or 'Publisher unknown' }}{% if book.PublishYear %}, {{ book.PublishYear }}{% endif %} &middot; ISBN {{ book.ISBN }} &middot; {{ book.CategoryName }}</p></div>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('book_edit', book_id=book.BookID) }}">Edit details</a>
+    {{ post(url_for('book_delete', book_id=book.BookID), 'Delete book', 'btn danger', 'Delete this book? Books with copies or history cannot be deleted.') }}</div></div>
+<section class="card"><h2>Copies <span class="sub">&nbsp;{{ avail(book) }}</span></h2>
+{% if copies %}<div class="table-wrap"><table><tr><th>Copy</th><th>Shelf</th><th>Status</th><th>Borrowed by</th><th></th></tr>
+  {% for c in copies %}<tr><td>#{{ c.CopyID }}</td><td><span class="shelf-label">{{ c.ShelfLocation or 'none' }}</span></td><td>{{ pill(c.Status) }}</td>
+    <td>{% if c.Borrower %}{{ c.Borrower }} <span class="sub">due {{ c.DueDate }}</span>{% else %}<span class="sub">-</span>{% endif %}</td>
+    <td><div class="row-actions">
+      {% if c.Status != 'Borrowed' %}
+      <form class="copy-status" method="post" action="{{ url_for('copy_status', copy_id=c.CopyID) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <select name="Status" aria-label="Status of copy {{ c.CopyID }}">{% for s in statuses %}<option {% if s == c.Status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn small ghost" type="submit">Update</button></form>
+      {% endif %}
+      {{ post(url_for('copy_delete', copy_id=c.CopyID), 'Delete', 'btn small danger', 'Delete this copy?') }}</div></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">This title has no copies yet.</div>{% endif %}
+</section>
+<section class="card"><h2>Add a copy</h2>
+  <form class="copy-add" method="post" action="{{ url_for('copy_add', book_id=book.BookID) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div><label for="shelf">Shelf location</label><input id="shelf" name="ShelfLocation" maxlength="30" placeholder="e.g. CS-A2-01"></div>
+    <button class="btn" type="submit">Add copy</button></form></section>
+{% endblock %}

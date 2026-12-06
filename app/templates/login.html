@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in - University Library{% endblock %}
+{% block bare %}
+<div class="login-page">
+  <div class="login-wrap">
+    <div class="login-intro">
+      <h1>University Library</h1>
+      <p>Find a book, see whether a copy is on the shelf, and keep track of your loans. Librarians sign in here too.</p>
+    </div>
+    <form class="index-card" method="post" action="{{ url_for('login') }}">
+      <h2>Sign in</h2>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="role-switch" role="radiogroup" aria-label="I am a">
+        <input type="radio" id="r-student" name="role" value="student" checked><label for="r-student">Student</label>
+        <input type="radio" id="r-lib" name="role" value="librarian"><label for="r-lib">Librarian</label>
+      </div>
+      <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="demo-hint">Demo accounts: student <b>faisal</b> / Student@123, librarian <b>mohammed</b> / Librarian@123</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

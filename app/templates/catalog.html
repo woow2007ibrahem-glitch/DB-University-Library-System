@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import post, avail with context %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Find a book</h1><p>Search the catalogue and check whether a copy is on the shelf.</p></div></div>
+<form class="filters" method="get">
+  <input name="q" value="{{ a.q }}" placeholder="Search title or author" aria-label="Search">
+  <select name="category" aria-label="Category"><option value="">All categories</option>
+    {% for c in cats %}<option value="{{ c.CategoryID }}" {% if a.category|string == c.CategoryID|string %}selected{% endif %}>{{ c.CategoryName }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Search</button>
+</form>
+<div class="card table-wrap">{% if books %}<table><tr><th>Title</th><th>Category</th><th>Availability</th><th></th></tr>
+  {% for b in books %}<tr><td><b>{{ b.Title }}</b><div class="sub">{{ b.Author }}{% if b.PublishYear %}, {{ b.PublishYear }}{% endif %}</div></td><td>{{ b.CategoryName }}</td><td>{{ avail(b) }}</td>
+    <td>{% if b.AvailableCopies == 0 and b.TotalCopies > 0 %}
+        {% if b.BookID in reserved %}<span class="sub">You have reserved this</span>
+        {% else %}{{ post(url_for('reserve', book_id=b.BookID), 'Reserve', 'btn small') }}{% endif %}
+      {% elif b.AvailableCopies > 0 %}<span class="sub">Ask at the desk to borrow</span>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No book matches your search.</div>{% endif %}</div>
+{% endblock %}

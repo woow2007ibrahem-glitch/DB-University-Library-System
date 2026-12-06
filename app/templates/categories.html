@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_macros.html" import post with context %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Categories</h1><p>Subject groups used to organise the catalogue.</p></div></div>
+<section class="card"><h2>Add a category</h2>
+  <form class="inline-add" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div><label for="cn">Name *</label><input id="cn" name="CategoryName" required maxlength="60"></div>
+    <div><label for="cd">Description</label><input id="cd" name="Description" maxlength="200"></div>
+    <button class="btn" type="submit">Add</button></form></section>
+<div class="card table-wrap"><table><tr><th>Category</th><th>Description</th><th class="num">Titles</th><th></th></tr>
+  {% for c in categories %}<tr><td><b>{{ c.CategoryName }}</b></td><td>{{ c.Description or '' }}</td><td class="num">{{ c.Titles }}</td>
+    <td><div class="row-actions"><a class="btn small ghost" href="{{ url_for('category_edit', cat_id=c.CategoryID) }}">Edit</a>
+      {{ post(url_for('category_delete', cat_id=c.CategoryID), 'Delete', 'btn small danger', 'Delete this category? Categories that still have books cannot be deleted.') }}</div></td></tr>{% endfor %}</table></div>
+{% endblock %}

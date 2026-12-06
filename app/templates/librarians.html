@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import post with context %}
+{% block title %}Librarians{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Librarians</h1><p>Staff accounts that can sign in to this workspace.</p></div><a class="btn" href="{{ url_for('librarian_new') }}">Add a librarian</a></div>
+<div class="card table-wrap"><table><tr><th>Name</th><th>Username</th><th>Email</th><th class="num">Loans issued</th><th></th></tr>
+  {% for l in librarians %}<tr><td><b>{{ l.FullName }}</b></td><td>{{ l.Username }}</td><td>{{ l.Email }}</td><td class="num">{{ l.LoansIssued }}</td>
+    <td><div class="row-actions"><a class="btn small ghost" href="{{ url_for('librarian_edit', lid=l.LibrarianID) }}">Edit</a>
+      {{ post(url_for('librarian_delete', lid=l.LibrarianID), 'Delete', 'btn small danger', 'Delete this librarian? Librarians who issued loans cannot be deleted.') }}</div></td></tr>{% endfor %}</table></div>
+{% endblock %}

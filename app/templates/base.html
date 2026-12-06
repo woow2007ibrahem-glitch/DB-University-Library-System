@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}University Library{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.role %}
+{% if session.role == 'librarian' %}
+  {% set nav = [('dashboard','Dashboard','dashboard'),('books','Books','book'),('categories','Categories','categor'),
+                ('students','Students','student'),('loans','Loans','loan'),('reservations','Reservations','reservation'),
+                ('fines','Fines','fine'),('reports','Reports','report'),('librarians','Librarians','librarian')] %}
+{% else %}
+  {% set nav = [('catalog','Catalogue','catalog'),('my_loans','My loans','my_loans'),
+                ('my_reservations','My reservations','my_reserv'),('my_fines','My fines','my_fines'),
+                ('my_profile','My details','my_profile')] %}
+{% endif %}
+<div class="shell">
+  <aside class="side">
+    <div class="brand">University Library<small>{{ 'Librarian workspace' if session.role == 'librarian' else 'Student portal' }}</small></div>
+    <nav aria-label="Main">
+      {% for ep, label, prefix in nav %}
+        <a href="{{ url_for(ep) }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith(prefix) else '' }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="who">
+      <strong>{{ session.name }}</strong>
+      {{ 'Librarian' if session.role == 'librarian' else 'Student ' ~ session.uid }}
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="link-btn" type="submit">Sign out</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block bare %}{% endblock %}
+{% endif %}
+</body>
+</html>

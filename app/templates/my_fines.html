@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_macros.html" import pill with context %}
+{% block title %}My fines{% endblock %}
+{% block content %}
+<div class="head"><div><h1>My fines</h1><p>{% if due %}You owe <b>{{ '%.2f'|format(due) }} SAR</b>. Pay at the library desk.{% else %}You have no unpaid fines.{% endif %}</p></div></div>
+<div class="card table-wrap">{% if fines %}<table><tr><th>Title</th><th>Issued</th><th class="num">Amount (SAR)</th><th>Status</th></tr>
+  {% for f in fines %}<tr><td>{{ f.Title }}</td><td class="nw">{{ f.IssueDate }}</td><td class="num">{{ '%.2f'|format(f.Amount) }}</td><td>{{ pill(f.PaidStatus) }}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No fines. Return books by the due date to keep it that way.</div>{% endif %}</div>
+{% endblock %}

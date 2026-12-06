@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_macros.html" import post, pill with context %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Fines</h1><p>{{ fines|length }} shown, {{ '%.2f'|format(total) }} SAR in total. Fines for late returns are created automatically.</p></div>
+  <a class="btn ghost" href="{{ url_for('fine_new') }}">Add a manual fine</a></div>
+<div class="tabs">{% for key, label in [('unpaid','Unpaid'),('paid','Paid'),('all','All')] %}
+  <a href="{{ url_for('fines', filter=key) }}" class="{{ 'on' if flt == key else '' }}">{{ label }}</a>{% endfor %}</div>
+<div class="card table-wrap">{% if fines %}<table><tr><th>#</th><th>Student</th><th>Title</th><th class="num">Amount (SAR)</th><th>Issued</th><th>Status</th><th></th></tr>
+  {% for f in fines %}<tr><td>{{ f.FineID }}</td><td class="nw">{{ f.Student }}</td><td>{{ f.Title }}</td><td class="num">{{ '%.2f'|format(f.Amount) }}</td><td class="nw">{{ f.IssueDate }}</td><td>{{ pill(f.PaidStatus) }}</td>
+    <td><div class="row-actions">
+      {% if f.PaidStatus == 'Unpaid' %}{{ post(url_for('fine_paid', fid=f.FineID), 'Mark paid', 'btn small', fields={'Status':'Paid'}) }}
+      {% else %}{{ post(url_for('fine_paid', fid=f.FineID), 'Mark unpaid', 'btn small ghost', fields={'Status':'Unpaid'}) }}{% endif %}
+      {{ post(url_for('fine_delete', fid=f.FineID), 'Delete', 'btn small danger', 'Delete this fine?') }}</div></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No fines in this view.</div>{% endif %}</div>
+{% endblock %}

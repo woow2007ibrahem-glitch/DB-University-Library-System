@@ -1,0 +1,13 @@
+{% macro post(url, label, cls='btn small', confirm=None, fields=None) -%}
+<form method="post" action="{{ url }}" class="inline"{% if confirm %} onsubmit="return confirm('{{ confirm }}')"{% endif %}>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for k, v in (fields or {}).items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button class="{{ cls }}" type="submit">{{ label }}</button>
+</form>
+{%- endmacro %}
+{% macro pill(text) -%}<span class="pill pill-{{ text|lower }}">{{ text }}</span>{%- endmacro %}
+{% macro avail(row) -%}
+  {% if row.AvailableCopies > 0 %}<span class="pill pill-available">{{ row.AvailableCopies }} of {{ row.TotalCopies }} available</span>
+  {% elif row.TotalCopies == 0 %}<span class="pill pill-lost">No copies</span>
+  {% else %}<span class="pill pill-borrowed">None available</span>{% endif %}
+{%- endmacro %}

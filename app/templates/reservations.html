@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import post, pill with context %}
+{% block title %}Reservations{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Reservations</h1><p>Requests for books whose copies are all on loan.</p></div></div>
+<div class="card table-wrap">{% if reservations %}<table><tr><th>#</th><th>Student</th><th>Title</th><th>Requested</th><th>Status</th><th>Copies free</th><th></th></tr>
+  {% for r in reservations %}<tr><td>{{ r.ReservationID }}</td><td class="nw">{{ r.Student }}</td><td>{{ r.Title }}</td><td class="nw">{{ r.ReservationDate }}</td><td>{{ pill(r.Status) }}</td>
+    <td class="num">{{ r.AvailableCopies }}</td>
+    <td><div class="row-actions">
+      {% if r.Status == 'Active' %}{{ post(url_for('reservation_status', rid=r.ReservationID), 'Fulfil', 'btn small', fields={'Status':'Fulfilled'}) }}
+        {{ post(url_for('reservation_status', rid=r.ReservationID), 'Cancel', 'btn small ghost', fields={'Status':'Cancelled'}) }}{% endif %}
+      {{ post(url_for('reservation_delete', rid=r.ReservationID), 'Delete', 'btn small danger', 'Delete this reservation?') }}</div></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No reservations yet.</div>{% endif %}</div>
+{% endblock %}

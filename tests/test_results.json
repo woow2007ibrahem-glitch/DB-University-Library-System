@@ -1,0 +1,299 @@
+[
+ {
+  "id": "TC01",
+  "area": "Schema",
+  "description": "All 8 tables are created",
+  "inputs": "Query information_schema",
+  "expected": "8 tables exist",
+  "actual": "8 tables found",
+  "status": "PASS"
+ },
+ {
+  "id": "TC02",
+  "area": "Data",
+  "description": "Sample data is loaded",
+  "inputs": "COUNT(*) on every table",
+  "expected": "8 categories, 22 books, 36 copies, 12 students, 3 librarians, 35 loans, 7 fines, 9 reservations",
+  "actual": "counts CATEGORY=8, BOOK=22, BOOK_COPY=36, STUDENT=12, LIBRARIAN=3, LOAN=35, FINE=7, RESERVATION=9",
+  "status": "PASS"
+ },
+ {
+  "id": "TC03",
+  "area": "FR4 trigger",
+  "description": "Cannot lend a copy that is already borrowed",
+  "inputs": "INSERT LOAN for copy 3 (status Borrowed)",
+  "expected": "Error: Loan rejected: this copy is not available",
+  "actual": "Rejected (error 1644): Loan rejected: this copy is not available (FR4).",
+  "status": "PASS"
+ },
+ {
+  "id": "TC04",
+  "area": "FR3 trigger",
+  "description": "Lending an available copy marks it Borrowed",
+  "inputs": "INSERT LOAN for copy 9 (Available)",
+  "expected": "Loan stored; copy 9 status = Borrowed",
+  "actual": "Loan stored, copy 9 status = Borrowed",
+  "status": "PASS"
+ },
+ {
+  "id": "TC05",
+  "area": "FR3 trigger",
+  "description": "On-time return frees the copy and creates no fine",
+  "inputs": "UPDATE the TC04 loan: ReturnDate = today",
+  "expected": "Copy 9 Available; no fine for that loan",
+  "actual": "Copy 9 status = Available; fines for loan = 0",
+  "status": "PASS"
+ },
+ {
+  "id": "TC06",
+  "area": "FR6 trigger",
+  "description": "Late return creates a fine of 1 SAR per late day",
+  "inputs": "Loan 2026-11-01, due 2026-11-15, returned 2026-11-20",
+  "expected": "Fine of 5.00 SAR, status Unpaid",
+  "actual": "Fine 5.00 SAR created, status Unpaid",
+  "status": "PASS"
+ },
+ {
+  "id": "TC07",
+  "area": "FR5 trigger",
+  "description": "Cannot reserve a book that has an available copy",
+  "inputs": "INSERT RESERVATION for book 1 (copies available)",
+  "expected": "Error: a copy of this book is available",
+  "actual": "Rejected (error 1644): Reservation rejected: a copy of this book is available (FR5).",
+  "status": "PASS"
+ },
+ {
+  "id": "TC08",
+  "area": "FR5 trigger",
+  "description": "Can reserve a book with no available copy",
+  "inputs": "INSERT RESERVATION for book 19 by student 4410102",
+  "expected": "Reservation stored with status Active",
+  "actual": "Stored with status Active",
+  "status": "PASS"
+ },
+ {
+  "id": "TC09",
+  "area": "FR5 trigger",
+  "description": "A student cannot hold two active reservations for one book",
+  "inputs": "Repeat the TC08 reservation",
+  "expected": "Error: already have an active reservation",
+  "actual": "Rejected (error 1644): Reservation rejected: you already have an active reservation for this book.",
+  "status": "PASS"
+ },
+ {
+  "id": "TC10",
+  "area": "Integrity",
+  "description": "Referential integrity: deleting a category that has books is blocked",
+  "inputs": "DELETE category 'Computer Science'",
+  "expected": "Error 1451 (ON DELETE RESTRICT)",
+  "actual": "Blocked with error 1451",
+  "status": "PASS"
+ },
+ {
+  "id": "TC11",
+  "area": "CHECK",
+  "description": "A negative fine amount is rejected",
+  "inputs": "UPDATE FINE SET Amount = -1",
+  "expected": "CHECK constraint ck_fine_amount fails",
+  "actual": "Rejected (error 4025): ck_fine_amount",
+  "status": "PASS"
+ },
+ {
+  "id": "TC12",
+  "area": "UNIQUE",
+  "description": "Duplicate ISBN is rejected",
+  "inputs": "INSERT BOOK with an existing ISBN",
+  "expected": "Error 1062 duplicate entry",
+  "actual": "Rejected with error 1062",
+  "status": "PASS"
+ },
+ {
+  "id": "TC13",
+  "area": "CHECK",
+  "description": "Invalid copy status is rejected",
+  "inputs": "UPDATE BOOK_COPY SET Status='Broken'",
+  "expected": "CHECK constraint ck_copy_status fails",
+  "actual": "Rejected (error 4025): ck_copy_status",
+  "status": "PASS"
+ },
+ {
+  "id": "TC14",
+  "area": "CHECK",
+  "description": "Due date before loan date is rejected",
+  "inputs": "INSERT LOAN with DueDate = LoanDate - 1 day",
+  "expected": "CHECK constraint ck_loan_dates fails",
+  "actual": "Rejected (error 4025): ck_loan_dates",
+  "status": "PASS"
+ },
+ {
+  "id": "TC15",
+  "area": "Views",
+  "description": "Overdue view lists open loans past their due date",
+  "inputs": "SELECT * FROM v_overdue_loans",
+  "expected": "4 rows (loans 22, 23, 24, 35)",
+  "actual": "4 rows: loans [22, 23, 24, 35]",
+  "status": "PASS"
+ },
+ {
+  "id": "TC16",
+  "area": "FR7 security",
+  "description": "Passwords are stored as hashes, never as plain text",
+  "inputs": "Inspect PasswordHash of all students and librarians",
+  "expected": "Every value starts with pbkdf2: and is >= 80 chars",
+  "actual": "15 hashes checked, none readable",
+  "status": "PASS"
+ },
+ {
+  "id": "TC17",
+  "area": "FR7 login",
+  "description": "Student can sign in",
+  "inputs": "faisal / Student@123 (student)",
+  "expected": "Redirected to the catalogue page",
+  "actual": "Catalogue page shown",
+  "status": "PASS"
+ },
+ {
+  "id": "TC18",
+  "area": "FR7 login",
+  "description": "Wrong password is refused",
+  "inputs": "faisal / wrong",
+  "expected": "Message: Wrong username or password",
+  "actual": "Message 'Wrong username or password.' shown",
+  "status": "PASS"
+ },
+ {
+  "id": "TC19",
+  "area": "FR7 roles",
+  "description": "A student cannot open librarian pages",
+  "inputs": "Student requests /dashboard and /loans/new",
+  "expected": "Redirected away with an access message",
+  "actual": "Both pages refused: 'You do not have access to that page.'",
+  "status": "PASS"
+ },
+ {
+  "id": "TC20",
+  "area": "FR1 add",
+  "description": "Librarian adds a book",
+  "inputs": "POST /books/new with a new ISBN and title",
+  "expected": "Book saved and shown in the list",
+  "actual": "Flash 'Book added.' and row present in BOOK",
+  "status": "PASS"
+ },
+ {
+  "id": "TC21",
+  "area": "FR1 update",
+  "description": "Librarian edits a book",
+  "inputs": "POST /books/<id>/edit with a new publisher",
+  "expected": "Publisher changed in the database",
+  "actual": "Publisher = Updated Press",
+  "status": "PASS"
+ },
+ {
+  "id": "TC22",
+  "area": "FR1 delete",
+  "description": "Librarian deletes a book with no copies; a book with copies is protected",
+  "inputs": "Delete the new book, then delete book 1",
+  "expected": "First deleted; second refused",
+  "actual": "New book deleted; book 1 kept with message 'cannot be deleted because other records still refer to it'",
+  "status": "PASS"
+ },
+ {
+  "id": "TC23",
+  "area": "FR2 register",
+  "description": "Librarian registers a student who can then sign in",
+  "inputs": "POST /students/new (ID 4410199), then sign in as that student",
+  "expected": "Student saved; login succeeds",
+  "actual": "Row stored with hashed password; new account signs in",
+  "status": "PASS"
+ },
+ {
+  "id": "TC24",
+  "area": "FR2 update",
+  "description": "Librarian updates a student's phone",
+  "inputs": "POST /students/4410199/edit Phone=0551111111",
+  "expected": "Phone changed",
+  "actual": "Phone = 0551111111",
+  "status": "PASS"
+ },
+ {
+  "id": "TC25",
+  "area": "FR3/FR4 loan",
+  "description": "Librarian lends an available copy; the same copy cannot be lent again",
+  "inputs": "POST /loans/new copy 10 twice",
+  "expected": "First saved; second rejected by the trigger",
+  "actual": "1st: 'Loan recorded.' 2nd: 'Loan rejected: this copy is not available (FR4).'",
+  "status": "PASS"
+ },
+ {
+  "id": "TC26",
+  "area": "FR3/FR6 return",
+  "description": "Returning an overdue loan creates the fine automatically",
+  "inputs": "POST /loans/22/return (due 2026-11-13)",
+  "expected": "Fine = days late x 1 SAR",
+  "actual": "23 days late -> fine 23.00 SAR; message: Returned late - a fine of 23.00 SAR was created automatically.",
+  "status": "PASS"
+ },
+ {
+  "id": "TC27",
+  "area": "FR6 fines",
+  "description": "Librarian marks a fine as paid",
+  "inputs": "POST /fines/4/paid Status=Paid",
+  "expected": "PaidStatus = Paid",
+  "actual": "FineID 4 PaidStatus = Paid",
+  "status": "PASS"
+ },
+ {
+  "id": "TC28",
+  "area": "FR5 reserve",
+  "description": "Student reserves a fully borrowed book and then cancels it",
+  "inputs": "Student 4410106 reserves book 12, then cancels",
+  "expected": "Active reservation created, then Cancelled",
+  "actual": "Reserved (Active) then cancelled (Cancelled)",
+  "status": "PASS"
+ },
+ {
+  "id": "TC29",
+  "area": "FR5 reserve",
+  "description": "Student cannot reserve a book that is on the shelf",
+  "inputs": "Student POST /reserve/1",
+  "expected": "Message: a copy of this book is available",
+  "actual": "Refused: Reservation rejected: a copy of this book is available (FR5).",
+  "status": "PASS"
+ },
+ {
+  "id": "TC30",
+  "area": "FR7 privacy",
+  "description": "A student sees only their own loans",
+  "inputs": "Student faisal opens /my/loans",
+  "expected": "Number of rows equals his loans in LOAN (4410101)",
+  "actual": "3 rows shown = 3 loans in the database",
+  "status": "PASS"
+ },
+ {
+  "id": "TC31",
+  "area": "Security",
+  "description": "Requests without a CSRF token are rejected",
+  "inputs": "POST /books/1/delete without _csrf",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400",
+  "status": "PASS"
+ },
+ {
+  "id": "TC32",
+  "area": "Security",
+  "description": "SQL injection text is treated as data",
+  "inputs": "Login username  ' OR '1'='1 ;  catalogue search  ' OR 1=1 --",
+  "expected": "Login refused; search returns no books",
+  "actual": "Login refused; search shows 'No book matches your search.'",
+  "status": "PASS"
+ },
+ {
+  "id": "TC33",
+  "area": "FR8 reports",
+  "description": "Reports page shows overdue, most borrowed and unpaid fines",
+  "inputs": "Librarian opens /reports",
+  "expected": "HTTP 200 and the three report sections",
+  "actual": "HTTP 200; sections Overdue loans, Most borrowed books, Unpaid fines present",
+  "status": "PASS"
+ }
+]

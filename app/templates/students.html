@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import post with context %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Students</h1><p>{{ students|length }} registered.</p></div><a class="btn" href="{{ url_for('student_new') }}">Register a student</a></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Search by name or university ID" aria-label="Search"><button class="btn" type="submit">Search</button></form>
+<div class="card table-wrap">{% if students %}<table><tr><th>ID</th><th>Name</th><th>Email</th><th class="num">Loans</th><th class="num">Open</th><th class="num">Unpaid fines</th><th></th></tr>
+  {% for s in students %}<tr><td>{{ s.StudentID }}</td><td><b>{{ s.FullName }}</b><div class="sub">{{ s.Username }}{% if s.Phone %} &middot; {{ s.Phone }}{% endif %}</div></td><td>{{ s.Email }}</td>
+    <td class="num">{{ s.TotalLoans }}</td><td class="num">{{ s.OpenLoans }}</td><td class="num">{{ '%.2f'|format(s.UnpaidFines) }}</td>
+    <td><div class="row-actions"><a class="btn small ghost" href="{{ url_for('student_edit', sid=s.StudentID) }}">Edit</a>
+      {{ post(url_for('student_delete', sid=s.StudentID), 'Delete', 'btn small danger', 'Delete this student? Students with loans or reservations cannot be deleted.') }}</div></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No student matches.</div>{% endif %}</div>
+{% endblock %}

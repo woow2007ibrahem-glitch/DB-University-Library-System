@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import post, pill with context %}
+{% block title %}My reservations{% endblock %}
+{% block content %}
+<div class="head"><div><h1>My reservations</h1><p>Books you asked the library to keep for you.</p></div></div>
+<div class="card table-wrap">{% if reservations %}<table><tr><th>Title</th><th>Requested</th><th>Status</th><th>Copies free now</th><th></th></tr>
+  {% for r in reservations %}<tr><td><b>{{ r.Title }}</b></td><td class="nw">{{ r.ReservationDate }}</td><td>{{ pill(r.Status) }}</td><td class="num">{{ r.AvailableCopies }}</td>
+    <td>{% if r.Status == 'Active' %}{{ post(url_for('my_reservation_cancel', rid=r.ReservationID), 'Cancel', 'btn small danger', 'Cancel this reservation?') }}{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No reservations. When every copy of a book is on loan, you can reserve it from the catalogue.</div>{% endif %}</div>
+{% endblock %}

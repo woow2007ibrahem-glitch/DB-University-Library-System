@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ title }}</h1></div>
+<form class="card form-card" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for f in fields %}
+  <div class="field">
+    <label for="f-{{ f.name }}">{{ f.label }}{% if f.required %} *{% endif %}</label>
+    {% if f.type == 'select' %}
+      <select id="f-{{ f.name }}" name="{{ f.name }}" {% if f.required %}required{% endif %}>
+        <option value="" disabled {% if not f.value %}selected{% endif %}>Select...</option>
+        {% for v, l in f.options %}<option value="{{ v }}" {% if f.value|string == v|string %}selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input id="f-{{ f.name }}" name="{{ f.name }}" type="{{ f.type or 'text' }}" value="{{ f.value if f.type != 'password' else '' }}"
+        {% if f.required %}required{% endif %} {% if f.readonly %}readonly{% endif %}
+        {% if f.maxlength %}maxlength="{{ f.maxlength }}"{% endif %}
+        {% if f.min is not none and f.min is defined %}min="{{ f.min }}"{% endif %}
+        {% if f.max is defined %}max="{{ f.max }}"{% endif %}
+        {% if f.step %}step="{{ f.step }}"{% endif %}
+        {% if f.type == 'password' %}autocomplete="new-password"{% endif %}>
+    {% endif %}
+    {% if f.help %}<div class="help">{{ f.help }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="actions"><button class="btn" type="submit">{{ submit }}</button><a class="btn ghost" href="{{ cancel }}">Cancel</a></div>
+</form>
+{% endblock %}

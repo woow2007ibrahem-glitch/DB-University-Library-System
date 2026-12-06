@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_macros.html" import pill with context %}
+{% block title %}My loans{% endblock %}
+{% block content %}
+<div class="head"><div><h1>My loans</h1><p>Books you have borrowed, with due dates.</p></div></div>
+<div class="card table-wrap">{% if loans %}<table><tr><th>Title</th><th>Shelf</th><th>Borrowed</th><th>Due</th><th>Status</th></tr>
+  {% for l in loans %}<tr><td><b>{{ l.Title }}</b></td><td><span class="shelf-label">{{ l.ShelfLocation or '-' }}</span></td><td class="nw">{{ l.LoanDate }}</td><td class="nw">{{ l.DueDate }}</td>
+    <td>{% if l.ReturnDate %}{{ pill('Returned') }} <span class="sub">{{ l.ReturnDate }}</span>
+        {% elif l.DaysOverdue %}{{ pill('Overdue') }} <span class="sub">{{ l.DaysOverdue }} days late</span>{% else %}{{ pill('Open') }}{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty">You have not borrowed any book yet. Search the catalogue to find one.</div>{% endif %}</div>
+{% endblock %}

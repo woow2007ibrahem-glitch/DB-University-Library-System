@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import post, pill with context %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Loans</h1><p>{{ loans|length }} record{{ '' if loans|length == 1 else 's' }}. The loan period is 14 days; late returns create a fine of 1 SAR per day.</p></div>
+  <a class="btn" href="{{ url_for('loan_new') }}">Lend a book</a></div>
+<div class="tabs">{% for key, label in [('open','Open'),('overdue','Overdue'),('returned','Returned'),('all','All')] %}
+  <a href="{{ url_for('loans', filter=key) }}" class="{{ 'on' if flt == key else '' }}">{{ label }}</a>{% endfor %}</div>
+<div class="card table-wrap">{% if loans %}<table><tr><th>#</th><th>Student</th><th>Title</th><th>Loaned</th><th>Due</th><th>Status</th><th></th></tr>
+  {% for l in loans %}<tr><td>{{ l.LoanID }}</td><td class="nw">{{ l.Student }}</td>
+    <td>{{ l.Title }}<div class="sub">{{ l.ShelfLocation or '' }} &middot; issued by {{ l.IssuedBy }}</div></td>
+    <td class="nw">{{ l.LoanDate }}</td><td class="nw">{{ l.DueDate }}</td>
+    <td>{% if l.ReturnDate %}{{ pill('Returned') }} <span class="sub">{{ l.ReturnDate }}</span>{% if l.Fine %}<div class="sub">Fine {{ l.Fine }} SAR ({{ l.PaidStatus }})</div>{% endif %}
+        {% elif l.DaysOverdue %}{{ pill('Overdue') }} <span class="sub">{{ l.DaysOverdue }} d</span>{% else %}{{ pill('Open') }}{% endif %}</td>
+    <td><div class="row-actions">
+      {% if not l.ReturnDate %}{{ post(url_for('loan_return', loan_id=l.LoanID), 'Return', 'btn small') }}
+        {% if not l.DaysOverdue %}{{ post(url_for('loan_renew', loan_id=l.LoanID), 'Renew', 'btn small ghost') }}{% endif %}{% endif %}
+      {{ post(url_for('loan_delete', loan_id=l.LoanID), 'Delete', 'btn small danger', 'Delete this loan record? Loans with a fine cannot be deleted.') }}</div></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No loans in this view.</div>{% endif %}</div>
+{% endblock %}

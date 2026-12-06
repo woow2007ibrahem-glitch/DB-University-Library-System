@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_macros.html" import post, avail with context %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Books</h1><p>{{ books|length }} title{{ '' if books|length == 1 else 's' }} shown.</p></div>
+  <a class="btn" href="{{ url_for('book_new') }}">Add a book</a></div>
+<form class="filters" method="get">
+  <input name="q" value="{{ a.q }}" placeholder="Search title, author or ISBN" aria-label="Search">
+  <select name="category" aria-label="Category"><option value="">All categories</option>
+    {% for c in cats %}<option value="{{ c.CategoryID }}" {% if a.category|string == c.CategoryID|string %}selected{% endif %}>{{ c.CategoryName }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Search</button>
+</form>
+<div class="card table-wrap">
+{% if books %}<table><tr><th>Title</th><th>Category</th><th>ISBN</th><th>Availability</th><th></th></tr>
+  {% for b in books %}<tr>
+    <td><a href="{{ url_for('book_detail', book_id=b.BookID) }}"><b>{{ b.Title }}</b></a><div class="sub">{{ b.Author }}{% if b.PublishYear %}, {{ b.PublishYear }}{% endif %}</div></td>
+    <td>{{ b.CategoryName }}</td><td class="sub">{{ b.ISBN }}</td><td>{{ avail(b) }}</td>
+    <td><div class="row-actions"><a class="btn small ghost" href="{{ url_for('book_detail', book_id=b.BookID) }}">Copies</a>
+      <a class="btn small ghost" href="{{ url_for('book_edit', book_id=b.BookID) }}">Edit</a>
+      {{ post(url_for('book_delete', book_id=b.BookID), 'Delete', 'btn small danger', 'Delete this book? Books with copies or history cannot be deleted.') }}</div></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">No book matches your search.</div>{% endif %}
+</div>
+{% endblock %}

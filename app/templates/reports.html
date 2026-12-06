@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Reports</h1><p>Overdue books, most borrowed books and unpaid fines (FR8). Each one is a database view.</p></div></div>
+<section class="card"><h2>Overdue loans</h2>
+{% if overdue %}<div class="table-wrap"><table><tr><th>Loan</th><th>Student</th><th>Title</th><th>Due</th><th class="num">Days late</th><th class="num">Fine so far (SAR)</th></tr>
+  {% for r in overdue %}<tr><td>{{ r.LoanID }}</td><td class="nw">{{ r.StudentName }}</td><td>{{ r.Title }}</td><td class="nw">{{ r.DueDate }}</td><td class="num">{{ r.DaysOverdue }}</td><td class="num">{{ '%.2f'|format(r.EstimatedFine) }}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">Nothing is overdue.</div>{% endif %}</section>
+<div class="cols">
+<section class="card"><h2>Most borrowed books</h2><div class="table-wrap"><table><tr><th>Title</th><th class="num">Times borrowed</th></tr>
+  {% for r in popular %}<tr><td>{{ r.Title }}<div class="sub">{{ r.Author }}</div></td><td class="num">{{ r.TimesBorrowed }}</td></tr>{% endfor %}</table></div></section>
+<section class="card"><h2>Loans by category</h2><div class="table-wrap"><table><tr><th>Category</th><th class="num">Loans</th></tr>
+  {% for r in by_category %}<tr><td>{{ r.CategoryName }}</td><td class="num">{{ r.Loans }}</td></tr>{% endfor %}</table></div></section>
+</div>
+<section class="card"><h2>Unpaid fines</h2>
+{% if unpaid %}<div class="table-wrap"><table><tr><th>Fine</th><th>Student</th><th>Title</th><th>Issued</th><th class="num">Amount (SAR)</th></tr>
+  {% for r in unpaid %}<tr><td>{{ r.FineID }}</td><td class="nw">{{ r.StudentName }}</td><td>{{ r.Title }}</td><td class="nw">{{ r.IssueDate }}</td><td class="num">{{ '%.2f'|format(r.Amount) }}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No unpaid fines.</div>{% endif %}</section>
+{% endblock %}
