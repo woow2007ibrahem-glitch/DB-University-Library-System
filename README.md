@@ -134,3 +134,5 @@ git push -u origin main
 ```
 
 `.gitignore` already keeps your `.env` (passwords) out of the repository.
+
+Write in your own browser http://127.0.0.1:50000
